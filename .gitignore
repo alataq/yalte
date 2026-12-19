@@ -1,0 +1,16 @@
+# Build outputs
+build/
+yalte
+yalte-tui
+yalte-gui
+*.o
+*.d
+
+# Local test/scratch files
+test.txt
+
+# YALTE local runtime state
+.yalte/sessions/
+.yalte/history/
+.yalte/recent.ini
+.yalte/bookmarks.ini

@@ -1,0 +1,158 @@
+#ifndef YALTE_ACTIONS_H
+#define YALTE_ACTIONS_H
+
+#include "config.h"
+
+#include <stdbool.h>
+#include <stddef.h>
+
+typedef enum {
+    ACT_NONE = 0,
+    ACT_SAVE,
+    ACT_SAVE_AS,
+    ACT_QUIT,
+    ACT_CLOSE_TAB,
+    ACT_NEW_TAB,
+    ACT_OPEN_FILE,
+    ACT_OPEN_FOLDER,
+    ACT_QUICK_OPEN,
+    ACT_COMMAND_PALETTE,
+    ACT_NEXT_TAB,
+    ACT_PREV_TAB,
+    ACT_UNDO,
+    ACT_REDO,
+    ACT_DUPLICATE_LINE,
+    ACT_DELETE_LINE,
+    ACT_MOVE_LINE_UP,
+    ACT_MOVE_LINE_DOWN,
+    ACT_INDENT_LINE,
+    ACT_DEDENT_LINE,
+    ACT_COPY,
+    ACT_CUT,
+    ACT_PASTE,
+    ACT_SELECT_ALL,
+    ACT_DELETE_WORD_BACK,
+    ACT_DELETE_WORD_FORWARD,
+    ACT_SEARCH,
+    ACT_SEARCH_NEXT,
+    ACT_COMMAND_LINE,
+    ACT_HELP,
+    ACT_INSERT_MODE,
+    ACT_NORMAL_MODE,
+    ACT_CYCLE_LINE_NUMBERS,
+    ACT_CYCLE_THEME,
+    ACT_CYCLE_COLORS,
+    ACT_TOGGLE_TAB_BAR,
+    ACT_TOGGLE_WORD_WRAP,
+    ACT_FILE_START,
+    ACT_FILE_END,
+    ACT_FOCUS_MENU,
+    ACT_TOGGLE_EXPLORER,
+    ACT_CYCLE_EXPLORER_POSITION,
+    ACT_CYCLE_EXPLORER_VIEW,
+    ACT_EXPLORER_NARROWER,
+    ACT_EXPLORER_WIDER,
+    ACT_TOGGLE_BOTTOM_PANEL,
+    ACT_BOTTOM_SHORTER,
+    ACT_BOTTOM_TALLER,
+    ACT_FOCUS_NEXT_PANE,
+    ACT_PANE_SHRINK,
+    ACT_PANE_GROW,
+    ACT_OPEN_CONFIG_EDITOR,
+    ACT_CONFIG_RELOAD,
+    ACT_CONFIG_PATHS,
+    ACT_CONFIG_OPEN_PROJECT,
+    ACT_CONFIG_OPEN_USER,
+    ACT_LSP_COMPLETION,
+    ACT_LSP_HOVER,
+    ACT_LSP_DEFINITION,
+    ACT_LSP_DECLARATION,
+    ACT_LSP_TYPE_DEF,
+    ACT_LSP_IMPLEMENTATION,
+    ACT_LSP_REFERENCES,
+    ACT_LSP_RENAME,
+    ACT_LSP_FORMAT,
+    ACT_LSP_CODE_ACTION,
+    ACT_LSP_DOC_SYMBOLS,
+    ACT_LSP_WS_SYMBOLS,
+    ACT_LSP_SIGNATURE,
+    ACT_LSP_START,
+    ACT_LSP_STOP,
+    ACT_LSP_RESTART,
+    ACT_LSP_STATUS,
+    ACT_LSP_INCOMING_CALLS,
+    ACT_LSP_OUTGOING_CALLS,
+    ACT_PROJECT_FIND,
+    ACT_PROJECT_REPLACE,
+    ACT_RECENT_FILES,
+    ACT_TOGGLE_COMMENT,
+    ACT_SURROUND,
+    ACT_WORD_COMPLETE,
+    ACT_TAB_MOVE_LEFT,
+    ACT_TAB_MOVE_RIGHT,
+    ACT_SNIPPET,
+    ACT_ADD_CURSOR_BELOW,
+    ACT_ADD_CURSOR_ABOVE,
+    ACT_CLEAR_CURSORS,
+    ACT_SPLIT_VERTICAL,
+    ACT_CLOSE_SPLIT,
+    ACT_FOCUS_OTHER_PANE,
+    ACT_TOGGLE_FOLD,
+    ACT_LSP_TOGGLE,
+    ACT_TASK_BUILD,
+    ACT_TASK_RUN,
+    ACT_TASK_TEST,
+    ACT_TASK_CUSTOM,
+    ACT_TASK_STOP,
+    ACT_TASK_OUTPUT,
+    ACT_TASK_ERRORS,
+    ACT_GIT_STATUS,
+    ACT_GIT_STAGE,
+    ACT_GIT_UNSTAGE,
+    ACT_GIT_COMMIT,
+    ACT_GIT_BRANCHES,
+    ACT_GIT_DIFF,
+    ACT_GIT_REFRESH,
+    ACT_CONFLICT_RESOLVER,
+    ACT_TERMINAL_NEW,
+    ACT_TERMINAL_NEXT,
+    ACT_TERMINAL_CLOSE,
+    ACT_TERMINAL_RUN_SELECTION,
+    ACT_BOOKMARK_TOGGLE,
+    ACT_BOOKMARK_LIST,
+    ACT_JUMP_LIST,
+    ACT_TOGGLE_NERD_FONT,
+    ACT_TOGGLE_OSC52,
+    ACT_FORMAT_DOCUMENT,
+    ACT_LINT,
+    ACT_DAP_TOGGLE_BREAKPOINT,
+    ACT_DAP_START,
+    ACT_DAP_STOP,
+    ACT_DAP_CONTINUE,
+    ACT_DAP_NEXT,
+    ACT_DAP_STEP_IN,
+    ACT_DAP_STEP_OUT,
+    ACT_DAP_VARIABLES,
+    ACT_DAP_CALL_STACK,
+    ACT_COUNT,
+} action_id_t;
+
+typedef struct {
+    action_id_t id;
+    const char *name;
+    const char *label;
+    const char *description;
+} action_def_t;
+
+const action_def_t *action_get(action_id_t id);
+const action_def_t *action_at(size_t index);
+size_t action_count(void);
+action_id_t action_find(const char *name);
+
+int key_parse(const char *spec);
+void keymap_init(const config_t *cfg);
+action_id_t keymap_lookup(int key);
+bool keymap_hint(action_id_t action, char *buf, size_t cap);
+void keymap_key_name(int key, char *buf, size_t cap);
+
+#endif
