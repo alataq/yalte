@@ -49,6 +49,8 @@ static void start_project_find_prompt(editor_t *ed);
 static void close_menu(editor_t *ed);
 static void open_menu(editor_t *ed, int index, bool dropdown);
 static bool editor_open_path(editor_t *ed, const char *path);
+static bool editor_open_folder(editor_t *ed, const char *raw_path);
+static void expand_tilde(const char *path, char *out, size_t cap);
 static void switch_to_tab(editor_t *ed, int index);
 static void close_current(editor_t *ed, bool force);
 static void cancel_prompt(editor_t *ed);
@@ -472,13 +474,35 @@ bool editor_init_files(editor_t *ed, int file_count, char *const *paths,
 
     int failed = 0;
     const char *first_fail = NULL;
+    bool opened_folder = false;
     for (int i = 0; i < file_count; i++) {
+        char probe[1024];
+        expand_tilde(paths[i], probe, sizeof(probe));
+        struct stat st;
+        bool is_dir = stat(probe, &st) == 0 && S_ISDIR(st.st_mode);
         if (!editor_open_path(ed, paths[i])) {
             failed++;
             if (first_fail == NULL) {
                 first_fail = paths[i];
             }
+        } else if (is_dir) {
+            opened_folder = true;
         }
+    }
+
+    if (ed->doc_count == 0 && opened_folder) {
+        char name[32];
+        ed->untitled_counter++;
+        snprintf(name, sizeof(name), "untitled-%d", ed->untitled_counter);
+        document_init_untitled(&ed->docs[0], name);
+        ed->doc_count = 1;
+        ed->active = 0;
+        ed->welcome_visible = false;
+        sync_active(ed);
+        apply_start_line(ed, start_line);
+        ed->mode = (config->start_mode == START_NORMAL) ? MODE_NORMAL : MODE_INSERT;
+        ed->return_mode = ed->mode;
+        return true;
     }
 
     if (ed->doc_count == 0) {
@@ -950,6 +974,10 @@ static bool editor_open_path(editor_t *ed, const char *raw_path) {
     ed->welcome_visible = false;
     char path[1024];
     expand_tilde(raw_path, path, sizeof(path));
+    struct stat dst;
+    if (stat(path, &dst) == 0 && S_ISDIR(dst.st_mode)) {
+        return editor_open_folder(ed, path);
+    }
 
     for (size_t i = 0; i < ed->doc_count; i++) {
         if (ed->docs[i].path != NULL &&

@@ -147,8 +147,8 @@
 ### Extensibility
 
 - [x] Shared library C extensions (dynamic `dlopen` plugins in `.yalte/extensions` and user `extensions/`, `yalte_plugin_init` API with message/insert/get path+language/register_command; `:plugins`)
-- [x] GUI/TUI variants: `yalte-gui` GTK 3 + Cairo window hosting the exact same YALTE TUI engine with truecolor renderer, full input/mouse/resize forwarding, native window controls, fullscreen/maximize/minimize shortcuts; `yalte-tui` terminal frontend and `yalte` launcher
-- [x] `make install` / `make uninstall`: installs `yalte`, `yalte-tui`, `yalte-gui` (when built), icon, and `.desktop` menu entry (Exec=yalte %F); detects GNOME/KDE/XDG desktop environment and refreshes desktop/icon caches when tools exist
+- [x] GUI/TUI variants: `yalte-gui` GTK 3 + Cairo window hosting the exact same YALTE TUI engine with truecolor renderer, full input/mouse/resize forwarding, native window controls, fullscreen/maximize/minimize shortcuts; `yalte-tui` terminal frontend and `yalte` launcher; directory arguments open directly as project folders, with `.desktop` registration for `inode/directory` to support "Open With" from most file managers
+- [x] `make install` / `make uninstall`: installs `yalte`, `yalte-tui`, `yalte-gui` (when built), icon, and `.desktop` menu entry (Exec=yalte %F); detects GNOME/KDE/XFCE/MATE/Cinnamon/LXDE/LXQt/Budgie/Pantheon/XDG desktop environments and refreshes desktop/icon caches when tools exist
 
 ### Configuration
 

@@ -11,6 +11,7 @@ Current version: **1.0** — licensed under the **Apache License, Version 2.0**.
 - `yalte-tui` — full terminal IDE (Vim-inspired modes, menus, mouse support, truecolor).
 - `yalte-gui` — GTK 3 window with Cairo cell rendering, running the same `yalte-tui` engine via a PTY for 1:1 feature parity. Supports native window controls, fullscreen/maximize/minimize shortcuts, cursor themes, and font-size hot reload.
 - `yalte` — launcher: terminal/TTY sessions and CLI flags use `yalte-tui`; graphical non-TTY sessions use `yalte-gui` when available; missing display/GUI forces TUI.
+- Folder integration: pass a directory (`yalte .`, `yalte /path/to/project`, or `yalte-tui <dir>`) to open it in the project explorer; `make install` registers `inode/directory` so file managers (Nautilus, Dolphin, Thunar, Caja, Nemo, PCManFM, etc.) can open folders directly with YALTE via "Open With".
 - Window shortcuts: `Alt+F11` fullscreen, `Alt+F10` maximize/restore, `Alt+F9` minimize.
 
 ### Editing
@@ -93,16 +94,16 @@ make            # builds yalte, yalte-tui, yalte-gui (GUI if GUI deps available)
 make test       # unit + PTY integration tests
 make native     # clean rebuild with -march=native -flto
 make lto        # clean rebuild with -flto
-make install    # PREFIX=/usr/local by default; supports DESTDIR
+make install    # PREFIX=/usr/local by default; supports DESTDIR and refreshes menus/icons for GNOME, KDE, XFCE, MATE, Cinnamon, LXDE, LXQt, etc.
 make uninstall
 ```
 
 Run:
 
 ```sh
-./yalte [file ...]       # launcher: GUI for graphical non-TTY, TUI in terminal
-./yalte-tui [file ...]   # force terminal frontend
-./yalte-gui [file ...]   # force GTK 3 GUI window
+./yalte [file|dir ...]       # launcher: GUI for graphical non-TTY, TUI in terminal
+./yalte-tui [file|dir ...]   # force terminal frontend
+./yalte-gui [file|dir ...]   # force GTK 3 GUI window
 ```
 
 Environment: `YALTE_FORCE_TUI=1`, `YALTE_FORCE_GUI=1`, `YALTE_HOME`, `YALTE_CONFIG`, `YALTE_LSP=on|off`, `SHELL`.

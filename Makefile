@@ -103,11 +103,22 @@ install: check-install-deps all
 	@sed 's|@BINDIR@|$(BINDIR)|g' yalte.desktop.in > "$(DESTDIR)$(DATADIR)/applications/yalte.desktop"
 	@chmod 0644 "$(DESTDIR)$(DATADIR)/applications/yalte.desktop"
 	@install -m 0644 yalte.svg "$(DESTDIR)$(DATADIR)/icons/hicolor/scalable/apps/yalte.svg"
-	@DE="$${XDG_CURRENT_DESKTOP:-$${DESKTOP_SESSION:-unknown}}"; \
+	@DE="$${XDG_CURRENT_DESKTOP:-$${XDG_SESSION_DESKTOP:-$${DESKTOP_SESSION:-unknown}}}"; \
+	DE_LC=$$(printf '%s' "$$DE" | tr '[:upper:]' '[:lower:]'); \
 	echo "Installed YALTE for desktop environment: $$DE"; \
 	if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database "$(DESTDIR)$(DATADIR)/applications" >/dev/null 2>&1 || true; fi; \
-	if command -v kbuildsycoca6 >/dev/null 2>&1; then kbuildsycoca6 >/dev/null 2>&1 || true; elif command -v kbuildsycoca5 >/dev/null 2>&1; then kbuildsycoca5 >/dev/null 2>&1 || true; fi; \
-	if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f "$(DESTDIR)$(DATADIR)/icons/hicolor" >/dev/null 2>&1 || true; fi
+	if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f "$(DESTDIR)$(DATADIR)/icons/hicolor" >/dev/null 2>&1 || true; fi; \
+	if command -v gtk4-update-icon-cache >/dev/null 2>&1; then gtk4-update-icon-cache -q -t -f "$(DESTDIR)$(DATADIR)/icons/hicolor" >/dev/null 2>&1 || true; fi; \
+	if command -v update-icon-caches >/dev/null 2>&1; then update-icon-caches "$(DESTDIR)$(DATADIR)/icons/hicolor" >/dev/null 2>&1 || true; fi; \
+	case "$$DE_LC" in \
+		*kde*|*plasma*|*lxqt*) \
+			if command -v kbuildsycoca6 >/dev/null 2>&1; then kbuildsycoca6 >/dev/null 2>&1 || true; \
+			elif command -v kbuildsycoca5 >/dev/null 2>&1; then kbuildsycoca5 >/dev/null 2>&1 || true; fi;; \
+		*lxde*) \
+			if command -v lxpanelctl >/dev/null 2>&1; then lxpanelctl restart >/dev/null 2>&1 || true; fi;; \
+	esac; \
+	if command -v xdg-desktop-menu >/dev/null 2>&1; then xdg-desktop-menu forceupdate >/dev/null 2>&1 || true; fi; \
+	echo "Refreshed desktop menu/icon caches (GNOME, KDE, XFCE, MATE, Cinnamon, LXDE, LXQt, Budgie, Pantheon, etc.)"
 
 uninstall:
 	@rm -f "$(DESTDIR)$(BINDIR)/$(LAUNCHER)" "$(DESTDIR)$(BINDIR)/$(TUI_BIN)" "$(DESTDIR)$(BINDIR)/$(GUI_BIN)"
