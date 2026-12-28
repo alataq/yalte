@@ -12,10 +12,10 @@ BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
 BUILD_DIR := build
 
-REQUIRED_PC_PKGS ?= x11 cairo wayland-client wayland-cursor xkbcommon
-HAVE_GUI_LIBS := $(shell pkg-config --exists x11 cairo wayland-client wayland-cursor xkbcommon 2>/dev/null && echo 1 || echo 0)
-GUI_CFLAGS := $(shell pkg-config --cflags x11 cairo wayland-client wayland-cursor xkbcommon 2>/dev/null)
-GUI_LIBS := $(shell pkg-config --libs x11 cairo wayland-client wayland-cursor xkbcommon 2>/dev/null)
+REQUIRED_PC_PKGS ?= gtk+-3.0
+HAVE_GUI_LIBS := $(shell pkg-config --exists gtk+-3.0 2>/dev/null && echo 1 || echo 0)
+GUI_CFLAGS := $(shell pkg-config --cflags gtk+-3.0 2>/dev/null)
+GUI_LIBS := $(shell pkg-config --libs gtk+-3.0 2>/dev/null)
 
 SRC := $(filter-out src/gui_gtk.c src/gui_x11.c src/gui_wayland.c src/gui_main.c src/xdg-shell-protocol.c src/xdg-decoration-protocol.c src/launcher.c,$(wildcard src/*.c))
 OBJ := $(patsubst src/%.c,$(BUILD_DIR)/%.o,$(SRC))
@@ -33,7 +33,7 @@ endif
 
 all: $(ALL_TARGETS)
 ifeq ($(HAVE_GUI_LIBS),0)
-	@echo "Wayland/X11/Cairo development files not found: building TUI only; yalte will run yalte-tui"
+	@echo "GTK 3 development files not found: building TUI only; yalte will run yalte-tui"
 endif
 
 $(LAUNCHER): $(BUILD_DIR)/launcher.o
@@ -42,7 +42,7 @@ $(LAUNCHER): $(BUILD_DIR)/launcher.o
 $(TUI_BIN): $(LIB_OBJ) $(BUILD_DIR)/main.o
 	$(CC) $(LDFLAGS) -o $@ $(LIB_OBJ) $(BUILD_DIR)/main.o $(LDLIBS)
 
-GUI_OBJ := $(BUILD_DIR)/gui_main.o $(BUILD_DIR)/gui_x11.o $(BUILD_DIR)/gui_wayland.o $(BUILD_DIR)/xdg-shell-protocol.o $(BUILD_DIR)/xdg-decoration-protocol.o $(BUILD_DIR)/shellterm.o $(BUILD_DIR)/config.o $(BUILD_DIR)/paths.o
+GUI_OBJ := $(BUILD_DIR)/gui_main.o $(BUILD_DIR)/gui_gtk.o $(BUILD_DIR)/shellterm.o $(BUILD_DIR)/config.o $(BUILD_DIR)/paths.o
 
 $(GUI_BIN): $(GUI_OBJ)
 	$(CC) $(LDFLAGS) -o $@ $(GUI_OBJ) $(GUI_LIBS) $(LDLIBS)
@@ -51,19 +51,7 @@ $(BUILD_DIR)/gui_main.o: src/gui_main.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(BUILD_DIR)/gui_x11.o: src/gui_x11.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(GUI_CFLAGS) -MMD -MP -c $< -o $@
-
-$(BUILD_DIR)/gui_wayland.o: src/gui_wayland.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(GUI_CFLAGS) -MMD -MP -c $< -o $@
-
-$(BUILD_DIR)/xdg-shell-protocol.o: src/xdg-shell-protocol.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(GUI_CFLAGS) -MMD -MP -c $< -o $@
-
-$(BUILD_DIR)/xdg-decoration-protocol.o: src/xdg-decoration-protocol.c
+$(BUILD_DIR)/gui_gtk.o: src/gui_gtk.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(GUI_CFLAGS) -MMD -MP -c $< -o $@
 
@@ -97,7 +85,12 @@ check-install-deps:
 	done; \
 	if [ -n "$$missing" ]; then \
 		echo "ERROR: missing required packages:$$missing" >&2; \
-		echo "Install the Wayland/X11/Cairo development packages (e.g. libx11-dev libcairo2-dev libwayland-dev libxkbcommon-dev) and retry." >&2; \
+		echo "Install the GTK 3 development package and retry:" >&2; \
+		echo "  Debian/Ubuntu: sudo apt install libgtk-3-dev pkg-config" >&2; \
+		echo "  Fedora/RHEL:   sudo dnf install gtk3-devel pkg-config" >&2; \
+		echo "  Arch:          sudo pacman -S gtk3 pkgconf" >&2; \
+		echo "  openSUSE:      sudo zypper install gtk3-devel pkg-config" >&2; \
+		echo "  Alpine:        sudo apk add gtk+3.0-dev pkgconf" >&2; \
 		exit 1; \
 	fi
 

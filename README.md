@@ -1,6 +1,6 @@
 # YALTE
 
-**YALTE** is a lightweight terminal IDE written in C23. The TUI has no external dependencies; the GUI is a minimal native Wayland/X11 window using Cairo and hosts the exact same TUI engine.
+**YALTE** is a lightweight terminal IDE written in C23. The TUI has no external dependencies; the GUI is a GTK 3 window using Cairo that hosts the exact same TUI engine.
 
 Current version: **1.0** — licensed under the **Apache License, Version 2.0**.
 
@@ -9,7 +9,7 @@ Current version: **1.0** — licensed under the **Apache License, Version 2.0**.
 ### Frontends
 
 - `yalte-tui` — full terminal IDE (Vim-inspired modes, menus, mouse support, truecolor).
-- `yalte-gui` — minimal native Wayland/X11 window with Cairo cell rendering (no GTK/GLib), running the same `yalte-tui` engine via a PTY for 1:1 feature parity. Supports Wayland server-side decorations or built-in CSD (titlebar, move, resize, minimize, maximize, close), X11 window-manager hints, cursor themes, and font-size hot reload.
+- `yalte-gui` — GTK 3 window with Cairo cell rendering, running the same `yalte-tui` engine via a PTY for 1:1 feature parity. Supports native window controls, fullscreen/maximize/minimize shortcuts, cursor themes, and font-size hot reload.
 - `yalte` — launcher: terminal/TTY sessions and CLI flags use `yalte-tui`; graphical non-TTY sessions use `yalte-gui` when available; missing display/GUI forces TUI.
 - Window shortcuts: `Alt+F11` fullscreen, `Alt+F10` maximize/restore, `Alt+F9` minimize.
 
@@ -86,7 +86,7 @@ Requirements:
 
 - C compiler and `make`.
 - TUI only: libc/POSIX; no external libraries.
-- GUI: `pkg-config` plus development packages for `x11`, `cairo`, `wayland-client`, `wayland-cursor`, `xkbcommon`. `make install` refuses to run if these are missing.
+- GUI: `pkg-config` plus the GTK 3 development package (`gtk+-3.0`): e.g. `libgtk-3-dev` on Debian/Ubuntu, `gtk3-devel` on Fedora/RHEL/openSUSE, `gtk3` on Arch, `gtk+3.0-dev` on Alpine. `make install` refuses to run if it is missing.
 
 ```sh
 make            # builds yalte, yalte-tui, yalte-gui (GUI if GUI deps available)
@@ -102,7 +102,7 @@ Run:
 ```sh
 ./yalte [file ...]       # launcher: GUI for graphical non-TTY, TUI in terminal
 ./yalte-tui [file ...]   # force terminal frontend
-./yalte-gui [file ...]   # force Wayland/X11 GUI window
+./yalte-gui [file ...]   # force GTK 3 GUI window
 ```
 
 Environment: `YALTE_FORCE_TUI=1`, `YALTE_FORCE_GUI=1`, `YALTE_HOME`, `YALTE_CONFIG`, `YALTE_LSP=on|off`, `SHELL`.

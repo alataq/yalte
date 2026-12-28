@@ -4,8 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 
-int gui_x11_run(int argc, char **argv, const char *tui_path);
-int gui_wayland_run(int argc, char **argv, const char *tui_path);
+int gui_gtk_run(int argc, char **argv, const char *tui_path);
 
 static char *find_tui(void) {
     char self[1024] = "";
@@ -36,28 +35,17 @@ static char *find_tui(void) {
 int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
-            printf("yalte-gui 1.0 (Wayland/X11 Cairo host)\n");
+            printf("yalte-gui 1.0 (GTK 3 host)\n");
             return 0;
         }
         if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
             printf("Usage: yalte-gui [yalte-tui options/files...]\n"
-                   "Minimal Wayland/X11 Cairo window hosting the full YALTE TUI engine.\n");
+                   "GTK 3 window hosting the full YALTE TUI engine.\n");
             return 0;
         }
     }
     char *tui = find_tui();
-    const char *wayland = getenv("WAYLAND_DISPLAY");
-    const char *x11 = getenv("DISPLAY");
-    int rc = 2;
-    if (wayland != NULL && *wayland != '\0') {
-        rc = gui_wayland_run(argc, argv, tui);
-        if (rc == 0) { free(tui); return 0; }
-    }
-    if (x11 != NULL && *x11 != '\0') {
-        rc = gui_x11_run(argc, argv, tui);
-        if (rc == 0) { free(tui); return 0; }
-    }
-    if (rc == 2) fprintf(stderr, "yalte-gui: cannot open Wayland or X11 display\n");
+    int rc = gui_gtk_run(argc, argv, tui);
     free(tui);
-    return 1;
+    return rc;
 }

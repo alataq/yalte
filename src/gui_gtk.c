@@ -36,10 +36,12 @@ typedef struct {
     bool dragging;
     int cfg_tick;
     bool trimmed;
+    bool fullscreen;
+    bool maximized;
 } GuiTerm;
 
 static GuiTerm gui;
-static char *tui_path;
+static const char *tui_path;
 static int orig_argc;
 static char **orig_argv;
 
@@ -258,9 +260,27 @@ static bool send_named_key(guint keyval, guint state) {
 }
 
 static bool terminal_handle_key(guint keyval, guint state) {
-    if (send_named_key(keyval, state)) return true;
     bool ctrl = (state & GDK_CONTROL_MASK) != 0;
     bool alt = (state & GDK_ALT_MASK) != 0;
+    if (alt && !ctrl && gui.window != NULL) {
+        if (keyval == GDK_KEY_F11) {
+            gui.fullscreen = !gui.fullscreen;
+            if (gui.fullscreen) gtk_window_fullscreen(GTK_WINDOW(gui.window));
+            else gtk_window_unfullscreen(GTK_WINDOW(gui.window));
+            return true;
+        }
+        if (keyval == GDK_KEY_F10) {
+            gui.maximized = !gui.maximized;
+            if (gui.maximized) gtk_window_maximize(GTK_WINDOW(gui.window));
+            else gtk_window_unmaximize(GTK_WINDOW(gui.window));
+            return true;
+        }
+        if (keyval == GDK_KEY_F9) {
+            gtk_window_iconify(GTK_WINDOW(gui.window));
+            return true;
+        }
+    }
+    if (send_named_key(keyval, state)) return true;
     gunichar uc = gdk_keyval_to_unicode(keyval);
     if (ctrl && (state & GDK_SHIFT_MASK) &&
         (keyval == GDK_KEY_z || keyval == GDK_KEY_Z)) {
@@ -470,32 +490,6 @@ static void terminal_resize_gtk3(GtkWidget *widget, GdkRectangle *alloc,
 }
 #endif
 
-static char *find_tui(void) {
-    char self[1024] = "";
-    ssize_t n = readlink("/proc/self/exe", self, sizeof(self) - 1);
-    if (n > 0) {
-        self[n] = '\0';
-        char *slash = strrchr(self, '/');
-        if (slash != NULL) {
-            *slash = '\0';
-            char cand[2048];
-            snprintf(cand, sizeof(cand), "%s/yalte-tui", self);
-            if (access(cand, X_OK) == 0) return strdup(cand);
-        }
-    }
-    const char *path = getenv("PATH");
-    if (path != NULL) {
-        char *copy = strdup(path), *save = NULL;
-        for (char *tok = strtok_r(copy, ":", &save); tok; tok = strtok_r(NULL, ":", &save)) {
-            char cand[2048];
-            snprintf(cand, sizeof(cand), "%s/yalte-tui", tok);
-            if (access(cand, X_OK) == 0) { free(copy); return strdup(cand); }
-        }
-        free(copy);
-    }
-    return strdup("yalte-tui");
-}
-
 static void on_area_realize(GtkWidget *w, gpointer data) {
     (void)data;
     if (gtk_widget_get_realized(w)) gtk_widget_grab_focus(w);
@@ -555,7 +549,7 @@ static void build_gui(void) {
     gui.rows = 30;
     gui.cols = 100;
     GPtrArray *args = g_ptr_array_new();
-    g_ptr_array_add(args, tui_path);
+    g_ptr_array_add(args, (char *)tui_path);
     for (int i = 1; i < orig_argc; i++) g_ptr_array_add(args, orig_argv[i]);
     g_ptr_array_add(args, NULL);
     gui.last_fd = -1;
@@ -580,20 +574,7 @@ static void build_gui(void) {
     if (gtk_widget_get_realized(gui.area)) gtk_widget_grab_focus(gui.area);
 }
 
-int main(int argc, char **argv) {
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-v") == 0) {
-            printf("yalte-gui 0.5 (GTK %d.%d.%d, TUI host)\n",
-                   gtk_get_major_version(), gtk_get_minor_version(),
-                   gtk_get_micro_version());
-            return 0;
-        }
-        if (strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0) {
-            printf("Usage: yalte-gui [yalte-tui options/files...]\n"
-                   "GTK window hosting the full YALTE TUI engine.\n");
-            return 0;
-        }
-    }
+int gui_gtk_run(int argc, char **argv, const char *tui_path_arg) {
 #if defined(__GLIBC__)
     mallopt(M_ARENA_MAX, 1);
     mallopt(M_TRIM_THRESHOLD, 128 * 1024);
@@ -633,7 +614,7 @@ int main(int argc, char **argv) {
     config_init(&cfg);
     config_load(&cfg);
     gui.font_size = cfg.gui_font_size;
-    tui_path = find_tui();
+    tui_path = tui_path_arg;
     build_gui();
     if (gui.window != NULL) {
         gui.loop = g_main_loop_new(NULL, FALSE);
@@ -647,6 +628,5 @@ int main(int argc, char **argv) {
     shellterm_shutdown(&gui.terms);
     if (gui.layout) g_object_unref(gui.layout);
     if (gui.font) pango_font_description_free(gui.font);
-    if (tui_path) free(tui_path);
     return 0;
 }
